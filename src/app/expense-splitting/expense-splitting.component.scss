@@ -1,0 +1,509 @@
+/* =====================================================
+   LAYOUT — Theo cấu trúc HTML
+   .app-container
+   ├── .title-field
+   ├── .main-grid (.section-card × 2)
+   └── .results-card
+   ===================================================== */
+
+/* ─── 1. App Container ─── */
+.app-container {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+  margin-top: 0.25rem;
+}
+
+/* Thông báo lỗi validation (Chia cho, v.v.) */
+.validation-error {
+  font-size: 0.75rem;
+  color: var(--mat-form-field-error-text-color, #f44336);
+  margin: 0.25rem 0 0;
+}
+
+/* ─── 2. Tiêu đề nhóm ─── */
+.title-field {
+  flex: 1;
+  min-width: 0;
+
+  ::ng-deep {
+    input {
+      font-family: "Fraunces", serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+}
+
+/* ─── 3. Main Grid (Thành viên | Chi tiêu) ─── */
+.main-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── 4. Section Cards ─── */
+.section-card,
+.results-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+
+  mat-card-header {
+    padding: 1.25rem 1.25rem 0;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: "Fraunces", serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--pastel-lav);
+
+      mat-icon {
+        font-size: 1.2rem;
+        width: 1.2rem;
+        height: 1.2rem;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+}
+
+/* ─── 5. Thành viên: danh sách ─── */
+.member-list {
+  padding: 0;
+  margin-bottom: 0.75rem;
+
+  .member-edit-row {
+    height: auto;
+    min-height: 0;
+    padding: 0.5rem;
+    margin-bottom: 0.25rem;
+    background: rgba(167, 185, 255, 0.06);
+    border-radius: var(--radius-item);
+    border: 1px solid var(--border);
+  }
+
+  .member-edit-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    mat-form-field {
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    .member-edit-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+  }
+
+  .member-actions {
+    display: flex;
+    gap: 0.1rem;
+
+    button {
+      opacity: 0.7;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+
+  mat-list-item {
+    height: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-item);
+    margin-bottom: 2px;
+
+    &:hover {
+      background: rgba(167, 185, 255, 0.05);
+    }
+
+    ::ng-deep [matListItemTitle] {
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+/* ─── 6. Thành viên: form thêm ─── */
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  mat-form-field {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+
+  .btn-add {
+    height: 42px;
+    width: 100%;
+    background: var(--accent-btn) !important;
+    color: var(--accent-btn-text) !important;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: var(--radius-btn) !important;
+    box-shadow: var(--shadow-btn);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+
+    &:hover {
+      opacity: 0.92;
+    }
+  }
+}
+
+/* ─── 7. Chi tiêu: form ─── */
+.expense-form {
+  margin-bottom: 0;
+
+  mat-form-field {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+
+    @media (max-width: 380px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .split-for {
+    margin: 1rem 0 0.5rem;
+
+    .split-label-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .split-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--pastel-peach);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .select-all-btn {
+      font-size: 0.75rem;
+      padding: 0 0.5rem;
+      min-height: 28px;
+      line-height: 28px;
+    }
+
+    mat-chip-listbox {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+
+      mat-chip-option {
+        --mdc-chip-elevated-container-color: var(--bg-chip);
+        --mdc-chip-label-text-color: var(--text-secondary);
+
+        &.mat-mdc-chip-selected {
+          --mdc-chip-elevated-container-color: var(--bg-chip-sel);
+          --mdc-chip-label-text-color: var(--pastel-lav);
+        }
+      }
+    }
+  }
+
+  .btn-add-expense {
+    width: 100%;
+    margin-top: 0.5rem;
+    height: 42px;
+    background: var(--accent-btn) !important;
+    color: var(--accent-btn-text) !important;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: var(--radius-btn) !important;
+    box-shadow: var(--shadow-btn);
+
+    &:hover {
+      opacity: 0.92;
+    }
+  }
+}
+
+/* ─── 8. Quỹ chung ─── */
+.fund-card {
+  margin-top: 1.25rem;
+}
+
+.fund-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+.fund-input {
+  width: 100%;
+  max-width: 240px;
+  font-size: 0.9rem;
+}
+
+/* ─── 9. Divider ─── */
+mat-divider {
+  border-top-color: var(--divider) !important;
+  margin: 1rem 0 !important;
+}
+
+/* ─── 10. Danh sách chi tiêu ─── */
+.expense-list {
+  margin: 0.25rem 0 0;
+
+  mat-list {
+    padding: 0;
+  }
+
+  .expense-edit-row {
+    height: auto;
+    min-height: 0;
+    padding: 0.75rem;
+    margin-bottom: 0.5rem;
+    background: rgba(167, 185, 255, 0.06);
+    border-radius: var(--radius-item);
+    border: 1px solid var(--border);
+  }
+
+  .expense-edit-form {
+    width: 100%;
+
+    mat-form-field {
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    .edit-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .edit-split-for {
+      margin: 0.75rem 0 0.5rem;
+
+      .split-label-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.4rem;
+      }
+
+      .split-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--pastel-peach);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .select-all-btn {
+        font-size: 0.75rem;
+        padding: 0 0.5rem;
+        min-height: 28px;
+        line-height: 28px;
+      }
+
+      mat-chip-listbox {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+  }
+
+  mat-list-item {
+    height: auto;
+    min-height: 52px;
+    padding: 0.4rem 0;
+    border-radius: var(--radius-item);
+    margin-bottom: 2px;
+
+    &:hover {
+      background: rgba(167, 185, 255, 0.04);
+    }
+
+    .expense-desc {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      white-space: normal;
+      overflow: visible;
+      word-break: break-word;
+    }
+
+    .expense-split-by {
+      font-size: 0.75rem;
+      color: var(--pastel-sky);
+      opacity: 0.85;
+      margin-top: 0.15rem;
+      line-height: 1.3;
+      white-space: normal;
+      overflow: visible;
+      word-break: break-word;
+      display: block;
+    }
+
+    /* Hiển thị đầy đủ tên chi tiêu và Chia cho, không truncate */
+    ::ng-deep .mat-mdc-list-item .mdc-list-item__primary-text,
+    ::ng-deep .mat-mdc-list-item [matListItemTitle] {
+      overflow: visible !important;
+      text-overflow: unset !important;
+      white-space: normal !important;
+    }
+
+    .expense-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      .expense-amount {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--pastel-mint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      button {
+        opacity: 0.7;
+
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
+
+/* ─── 11. Tổng ─── */
+.total-row {
+  padding-top: 0.75rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--pastel-mint);
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: "Σ ";
+    font-family: "Fraunces", serif;
+    color: var(--pastel-lav);
+    opacity: 0.8;
+  }
+}
+
+/* ─── 12. Kết quả chia tiền ─── */
+.results-card {
+  margin-top: 1.25rem;
+
+  mat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .results-actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .results-actions button {
+    opacity: 0.75;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  mat-list-item {
+    height: auto;
+    min-height: 46px;
+    border-radius: var(--radius-item);
+    margin-bottom: 2px;
+
+    &:hover {
+      background: rgba(167, 185, 255, 0.04);
+    }
+
+    ::ng-deep [matListItemTitle] {
+      color: var(--text-primary);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+  }
+
+  .settlement-amount {
+    font-weight: 700;
+    color: var(--pastel-mint);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ─── 13. Footer ─── */
+.app-footer {
+  margin-top: 2.5rem;
+  padding: 1rem 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--divider);
+}
+
+/* ─── 14. Empty state ─── */
+.no-debt {
+  color: var(--text-secondary);
+  font-style: italic;
+  font-size: 0.875rem;
+  margin: 0.5rem 0;
+  padding: 0.5rem 0;
+  opacity: 0.9;
+}

@@ -1,0 +1,176 @@
+/* =====================================================
+   GLOBAL STYLES — Expense Splitter
+   Light / Dark theme support
+   ===================================================== */
+
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$primary: mat.define-palette(mat.$indigo-palette, 500);
+$accent: mat.define-palette(mat.$lime-palette, 400);
+$warn: mat.define-palette(mat.$deep-orange-palette, 400);
+
+$dark-theme: mat.define-dark-theme((
+  color: (primary: $primary, accent: $accent, warn: $warn)
+));
+
+$light-theme: mat.define-light-theme((
+  color: (primary: $primary, accent: $accent, warn: $warn)
+));
+
+.dark-theme {
+  @include mat.all-component-themes($dark-theme);
+}
+
+.light-theme {
+  @include mat.all-component-themes($light-theme);
+}
+
+/* ─── Fonts ─── */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@400;700&display=swap");
+
+/* ─── Theme Variables ─── */
+body.dark-theme {
+  --bg-base: #111827;
+  --bg-card: #1a2335;
+  --bg-input: #0f1724;
+  --bg-chip: rgba(167, 185, 255, 0.1);
+  --bg-chip-sel: rgba(167, 185, 255, 0.22);
+
+  --pastel-mint: #9defc8;
+  --pastel-lav: #c3b9ff;
+  --pastel-peach: #ffcba4;
+  --pastel-sky: #a8d4f5;
+  --pastel-rose: #ffb3c6;
+
+  --text-primary: #eef2ff;
+  --text-secondary: rgba(200, 214, 255, 0.75);
+  --text-muted: rgba(160, 180, 220, 0.5);
+
+  --border: rgba(167, 185, 255, 0.12);
+  --border-focus: rgba(195, 185, 255, 0.5);
+  --divider: rgba(167, 185, 255, 0.1);
+
+  --accent-btn: linear-gradient(135deg, #a89fef 0%, #c3b9ff 100%);
+  --accent-btn-text: #1a1040;
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-btn: 0 4px 12px rgba(167, 140, 255, 0.25);
+}
+
+body.light-theme {
+  --bg-base: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-input: #f1f5f9;
+  --bg-chip: rgba(99, 102, 241, 0.08);
+  --bg-chip-sel: rgba(99, 102, 241, 0.18);
+
+  --pastel-mint: #059669;
+  --pastel-lav: #6366f1;
+  --pastel-peach: #ea580c;
+  --pastel-sky: #0284c7;
+  --pastel-rose: #e11d48;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+
+  --border: #e2e8f0;
+  --border-focus: #6366f1;
+  --divider: #e2e8f0;
+
+  --accent-btn: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  --accent-btn-text: #ffffff;
+  --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.08);
+  --shadow-btn: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+/* Fallback khi chưa có class (initial load) */
+:root {
+  --radius-card: 16px;
+  --radius-item: 10px;
+  --radius-btn: 10px;
+}
+
+/* ─── Reset & Base ─── */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "DM Sans", system-ui, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ─── Material Overrides (global, dùng variables) ─── */
+.mat-mdc-card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+}
+
+.mat-mdc-text-field-wrapper {
+  background: var(--bg-input) !important;
+  border-radius: var(--radius-item) !important;
+}
+
+.mdc-text-field--outlined .mdc-notched-outline__leading,
+.mdc-text-field--outlined .mdc-notched-outline__notch,
+.mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--border) !important;
+}
+
+.mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
+.mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: var(--border-focus) !important;
+}
+
+input.mat-mdc-input-element,
+.mat-mdc-select-value-text {
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-floating-label {
+  color: var(--text-muted) !important;
+}
+
+.mat-mdc-floating-label--float-above {
+  color: var(--pastel-lav) !important;
+}
+
+.mat-mdc-select-panel {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+}
+
+.dark-theme .mat-mdc-option:hover,
+.dark-theme .mat-mdc-option.mat-mdc-option-active {
+  background: rgba(167, 185, 255, 0.08) !important;
+}
+
+.dark-theme .mat-mdc-option.mdc-list-item--selected {
+  color: var(--pastel-lav) !important;
+  background: rgba(167, 185, 255, 0.12) !important;
+}
+
+.light-theme .mat-mdc-option:hover,
+.light-theme .mat-mdc-option.mat-mdc-option-active {
+  background: rgba(99, 102, 241, 0.06) !important;
+}
+
+.light-theme .mat-mdc-option.mdc-list-item--selected {
+  color: var(--pastel-lav) !important;
+  background: rgba(99, 102, 241, 0.12) !important;
+}
+
+.mat-warn .mat-mdc-button-base {
+  color: var(--pastel-rose) !important;
+}

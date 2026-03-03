@@ -1,0 +1,452 @@
+<div class="app-container" #exportArea>
+  <!-- Header: Tiêu đề + Toggle theme -->
+  <div class="app-header">
+    <mat-form-field appearance="outline" class="title-field">
+    <mat-label>Tiêu đề nhóm chi phí</mat-label>
+    <input
+      matInput
+      placeholder="Ví dụ: Chuyến du lịch Đà Lạt"
+      [(ngModel)]="groupTitle"
+      name="groupTitle"
+      #titleRef="ngModel"
+      [maxlength]="MAX_TITLE"
+    />
+    <mat-error *ngIf="titleRef.invalid && titleRef.touched">
+      <span *ngIf="titleRef.errors?.['maxlength']">
+        Tối đa {{ MAX_TITLE }} ký tự
+      </span>
+    </mat-error>
+    </mat-form-field>
+    <button
+      mat-icon-button
+      [matTooltip]="themeService.isDark ? 'Chế độ sáng' : 'Chế độ tối'"
+      (click)="themeService.toggleTheme()"
+      class="theme-toggle"
+    >
+      <mat-icon>{{ themeService.isDark ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </div>
+
+  <div class="main-grid">
+    <!-- Cột Thành viên -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>person</mat-icon>
+          Thành viên
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list class="member-list">
+          <ng-container *ngFor="let m of members">
+            <mat-list-item *ngIf="editingMemberId === m.id" class="member-edit-row">
+              <div class="member-edit-form">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Tên thành viên</mat-label>
+                  <input
+                    matInput
+                    [(ngModel)]="editMemberName"
+                    name="editMemberName"
+                    #editMemberRef="ngModel"
+                    required
+                    [maxlength]="MAX_MEMBER_NAME"
+                  />
+                  <mat-error *ngIf="editMemberRef.errors?.['maxlength'] &&
+                    (editMemberRef.touched || memberEditFormAttempted)">
+                    Tối đa {{ MAX_MEMBER_NAME }} ký tự
+                  </mat-error>
+                </mat-form-field>
+                <div class="member-edit-actions">
+                  <button mat-button (click)="cancelEditMember()">Hủy</button>
+                  <button mat-flat-button color="primary" (click)="saveEditMember()">
+                    Lưu
+                  </button>
+                </div>
+              </div>
+            </mat-list-item>
+            <mat-list-item *ngIf="editingMemberId !== m.id">
+              <span matListItemTitle>{{ m.name }}</span>
+              <span matListItemMeta class="member-actions">
+                <button
+                  mat-icon-button
+                  color="primary"
+                  matTooltip="Sửa tên"
+                  (click)="startEditMember(m)"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  [disabled]="!canRemoveMember(m.id)"
+                  (click)="removeMember(m.id)"
+                  [matTooltip]="canRemoveMember(m.id)
+                    ? 'Xóa thành viên'
+                    : 'Không thể xóa: thành viên đã có trong chi tiêu'"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </span>
+            </mat-list-item>
+          </ng-container>
+        </mat-list>
+        <div class="add-form">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tên thành viên</mat-label>
+            <input
+              matInput
+              [(ngModel)]="newMemberName"
+              name="newMemberName"
+              #memberNameRef="ngModel"
+              required
+              [maxlength]="MAX_MEMBER_NAME"
+              (keyup.enter)="addMember()"
+            />
+            <mat-error *ngIf="memberNameRef.errors?.['maxlength'] &&
+              memberNameRef.touched">
+              Tối đa {{ MAX_MEMBER_NAME }} ký tự
+            </mat-error>
+          </mat-form-field>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="addMember()"
+            class="btn-add"
+          >
+            <mat-icon>add</mat-icon>
+            Thêm
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Cột Chi tiêu -->
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>payments</mat-icon>
+          Chi tiêu
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Form thêm chi tiêu -->
+        <div class="expense-form">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Tên chi tiêu</mat-label>
+            <input
+              matInput
+              [(ngModel)]="newExpenseName"
+              name="newExpenseName"
+              #expenseNameRef="ngModel"
+              required
+              [maxlength]="MAX_EXPENSE_NAME"
+              (keyup.enter)="addExpense()"
+            />
+            <mat-error *ngIf="expenseNameRef.errors?.['maxlength'] &&
+              (expenseNameRef.touched || expenseFormAttempted)">
+              Tối đa {{ MAX_EXPENSE_NAME }} ký tự
+            </mat-error>
+          </mat-form-field>
+          <div class="form-row">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Số tiền</mat-label>
+              <input
+                matInput
+                inputmode="numeric"
+                [(ngModel)]="newExpenseAmount"
+                name="newExpenseAmount"
+                #amountRef="ngModel"
+                required
+                [maxlength]="MAX_AMOUNT_LENGTH"
+                (ngModelChange)="formatAmountInput($event)"
+                (keypress)="allowOnlyDigits($event)"
+              />
+              <mat-error *ngIf="(amountRef.touched || expenseFormAttempted) &&
+                (amountRef.value && getParsedAmount(newExpenseAmount) <= 0 ||
+                amountRef.errors?.['maxlength'])">
+                <span *ngIf="amountRef.value &&
+                  getParsedAmount(newExpenseAmount) <= 0">
+                  Số tiền phải lớn hơn 0
+                </span>
+                <span *ngIf="amountRef.errors?.['maxlength']">
+                  Tối đa {{ MAX_AMOUNT_LENGTH }} ký tự
+                </span>
+              </mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Người trả</mat-label>
+              <mat-select
+                [(ngModel)]="newExpensePayerId"
+                name="newExpensePayerId"
+                #payerRef="ngModel"
+                required
+              >
+                <mat-option *ngFor="let m of members" [value]="m.id">
+                  {{ m.name }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="split-for">
+            <div class="split-label-row">
+              <span class="split-label">Chia cho:</span>
+              <button
+                mat-stroked-button
+                type="button"
+                class="select-all-btn"
+                (click)="selectAllSplitMembers()"
+              >
+                Tất cả
+              </button>
+            </div>
+            <mat-chip-listbox multiple>
+              <mat-chip-option
+                *ngFor="let m of members"
+                [selected]="isSplitSelected(m.id)"
+                (click)="$event.stopPropagation(); toggleSplitMember(m.id)"
+              >
+                {{ m.name }}
+              </mat-chip-option>
+            </mat-chip-listbox>
+          </div>
+          <button
+            mat-flat-button
+            color="primary"
+            (click)="addExpense()"
+            class="btn-add-expense"
+          >
+            <mat-icon>add</mat-icon>
+            Thêm chi tiêu
+          </button>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- Danh sách chi tiêu -->
+        <div class="expense-list">
+          <mat-list>
+            <ng-container *ngFor="let exp of expenses">
+              <!-- Chế độ sửa -->
+              <mat-list-item *ngIf="editingExpenseId === exp.id" class="expense-edit-row">
+                <div class="expense-edit-form">
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>Tên chi tiêu</mat-label>
+                    <input
+                      matInput
+                      [(ngModel)]="editExpenseName"
+                      name="editExpenseName"
+                      #editExpenseNameRef="ngModel"
+                      required
+                      [maxlength]="MAX_EXPENSE_NAME"
+                    />
+                    <mat-error *ngIf="editExpenseNameRef.errors?.['maxlength'] &&
+                      (editExpenseNameRef.touched || editFormAttempted)">
+                      Tối đa {{ MAX_EXPENSE_NAME }} ký tự
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="edit-form-row">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <mat-label>Số tiền</mat-label>
+                      <input
+                        matInput
+                        inputmode="numeric"
+                        [(ngModel)]="editExpenseAmount"
+                        name="editExpenseAmount"
+                        #editAmountRef="ngModel"
+                        required
+                        [maxlength]="MAX_AMOUNT_LENGTH"
+                        (ngModelChange)="formatEditAmountInput($event)"
+                        (keypress)="allowOnlyDigits($event)"
+                      />
+                      <mat-error *ngIf="(editAmountRef.touched ||
+                        editFormAttempted) &&
+                        (editAmountRef.value &&
+                          getParsedAmount(editExpenseAmount) <= 0 ||
+                        editAmountRef.errors?.['maxlength'])">
+                        <span *ngIf="editAmountRef.value &&
+                          getParsedAmount(editExpenseAmount) <= 0">
+                          Số tiền phải lớn hơn 0
+                        </span>
+                        <span *ngIf="editAmountRef.errors?.['maxlength']">
+                          Tối đa {{ MAX_AMOUNT_LENGTH }} ký tự
+                        </span>
+                      </mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                      <mat-label>Người trả</mat-label>
+                      <mat-select
+                        [(ngModel)]="editExpensePayerId"
+                        name="editExpensePayerId"
+                        #editPayerRef="ngModel"
+                        required
+                      >
+                        <mat-option *ngFor="let m of members" [value]="m.id">
+                          {{ m.name }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                  <div class="edit-split-for">
+                    <div class="split-label-row">
+                      <span class="split-label">Chia cho:</span>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        class="select-all-btn"
+                        (click)="selectAllEditSplitMembers()"
+                      >
+                        Tất cả
+                      </button>
+                    </div>
+                    <mat-chip-listbox multiple>
+                      <mat-chip-option
+                        *ngFor="let m of members"
+                        [selected]="isEditSplitSelected(m.id)"
+                        (click)="$event.stopPropagation(); toggleEditSplitMember(m.id)"
+                      >
+                        {{ m.name }}
+                      </mat-chip-option>
+                    </mat-chip-listbox>
+                  </div>
+                  <div class="edit-actions">
+                    <button
+                      mat-button
+                      (click)="cancelEdit()"
+                    >
+                      Hủy
+                    </button>
+                    <button
+                      mat-flat-button
+                      color="primary"
+                      [disabled]="!canSaveEdit"
+                      (click)="saveEdit()"
+                    >
+                      Lưu
+                    </button>
+                  </div>
+                </div>
+              </mat-list-item>
+              <!-- Chế độ xem -->
+              <mat-list-item *ngIf="editingExpenseId !== exp.id">
+                <span matListItemTitle class="expense-desc">
+                  {{ exp.name }} ({{ getPayerName(exp.payerId) }} trả)
+                </span>
+                <span matListItemLine class="expense-split-by">
+                  Chia cho: {{ getSplitAmongNames(exp).join(", ") }}
+                </span>
+                <span matListItemMeta class="expense-meta">
+                  <span class="expense-amount">
+                    {{ expenseService.formatAmount(exp.amount) }}
+                  </span>
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    matTooltip="Sửa chi tiêu"
+                    (click)="startEdit(exp)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    (click)="removeExpense(exp.id)"
+                    matTooltip="Xóa chi tiêu"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </span>
+              </mat-list-item>
+            </ng-container>
+          </mat-list>
+        </div>
+
+        <mat-divider></mat-divider>
+        <div class="total-row">
+          Tổng: {{ expenseService.formatAmount(totalAmount) }}
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Quỹ chung -->
+  <mat-card class="section-card fund-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>savings</mat-icon>
+        Quỹ chung
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="fund-desc">
+        Tổng quỹ nhóm đã đóng (sẽ trừ vào kết quả chia tiền):
+      </p>
+      <mat-form-field
+        appearance="outline"
+        subscriptSizing="dynamic"
+        class="fund-input"
+      >
+        <mat-label>Quỹ chung</mat-label>
+        <input
+          matInput
+          inputmode="numeric"
+          [(ngModel)]="groupFundInput"
+          name="groupFundInput"
+          #fundRef="ngModel"
+          [maxlength]="MAX_AMOUNT_LENGTH"
+          (ngModelChange)="formatFundInput($event)"
+          (keypress)="allowOnlyDigits($event)"
+        />
+        <mat-error *ngIf="fundRef.errors?.['maxlength'] && fundRef.touched">
+          Tối đa {{ MAX_AMOUNT_LENGTH }} ký tự
+        </mat-error>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Kết quả chia tiền -->
+  <mat-card class="results-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>description</mat-icon>
+        Kết quả chia tiền
+      </mat-card-title>
+      <div class="results-actions">
+        <button
+          mat-icon-button
+          matTooltip="Sao chép kết quả"
+          (click)="copyResults()"
+        >
+          <mat-icon>content_copy</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          matTooltip="Xuất ảnh"
+          (click)="exportImage()"
+        >
+          <mat-icon>image</mat-icon>
+        </button>
+      </div>
+    </mat-card-header>
+    <mat-card-content>
+      <mat-list>
+        <mat-list-item *ngFor="let s of settlements">
+          <span matListItemTitle> {{ s.fromName }} → {{ s.toName }} </span>
+          <span matListItemMeta class="settlement-amount">
+            {{ expenseService.formatAmount(s.amount) }}
+          </span>
+        </mat-list-item>
+      </mat-list>
+      <p
+        *ngIf="settlements.length === 0 && expenses.length > 0"
+        class="no-debt"
+      >
+        Không có khoản nợ nào (đã cân bằng).
+      </p>
+      <p *ngIf="expenses.length === 0" class="no-debt">
+        Thêm chi tiêu để xem kết quả.
+      </p>
+    </mat-card-content>
+  </mat-card>
+
+  <footer class="app-footer">Nguyễn Đức Toàn</footer>
+</div>
